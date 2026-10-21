@@ -31,6 +31,24 @@ stub_systemctl() {
 
 vendors() { gpu_vendors | paste -sd+ -; }
 
+@test "GNOME detection uses the active desktop, not installed schemas" {
+  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+  is_gnome
+  XDG_CURRENT_DESKTOP=XFCE
+  refute is_gnome
+  unset XDG_CURRENT_DESKTOP
+  refute is_gnome
+}
+
+@test "Codex marker applies only to personal machines" {
+  mkdir -p "$HOME/.config/dotfiles"
+  refute uses_codex
+  touch "$HOME/.config/dotfiles/codex"
+  uses_codex
+  touch "$HOME/.config/dotfiles/work"
+  refute uses_codex
+}
+
 # `! cmd` never fails a bats test mid-body (errexit ignores it); this does
 refute() {
   if "$@"; then

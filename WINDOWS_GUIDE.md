@@ -5,12 +5,14 @@ Windows owns the desktop; Linux does the work. Pick the path that fits the machi
 | Machine                                    | Linux runs in             | Path                                                 |
 | ------------------------------------------ | ------------------------- | ---------------------------------------------------- |
 | Personal Windows PC                        | WSL 2, on this machine    | [Personal Windows: WSL](#personal-windows-wsl)       |
+| Work laptop with approved WSL              | WSL 2, on this machine    | [Work laptop: ARM64 WSL](#work-laptop-arm64-wsl)     |
 | Work laptop, code on a remote build server | the build server, via SSH | [Work laptop: thin client](#work-laptop-thin-client) |
 
 Both start with [Windows setup](#windows-setup). Checked October 2026 against
 Windows 11 25H2, WSL 3.0.
 
 - [Windows setup](#windows-setup) - [Personal Windows: WSL](#personal-windows-wsl) -
+  [Work laptop: ARM64 WSL](#work-laptop-arm64-wsl) -
   [Work laptop: thin client](#work-laptop-thin-client) - [Hotkey map](#hotkey-map) -
   [Tips worth keeping](#tips-worth-keeping) - [Troubleshooting](#troubleshooting)
 
@@ -20,13 +22,16 @@ Windows 11 25H2, WSL 3.0.
 
 Per user, no admin, idempotent: apps via winget, Hack Nerd Font, Catppuccin
 for Windows Terminal, VS Code extensions, End Task on the taskbar, and
-`.wslconfig` on personal machines.
+`.wslconfig` on personal machines. Work machines leave WSL networking settings
+to IT.
 
 ```powershell
 iwr https://raw.githubusercontent.com/royzah/dotfiles/main/windows/laptop.ps1 -OutFile laptop.ps1
 notepad laptop.ps1                                  # read it before running it
 powershell -ExecutionPolicy Bypass -File .\laptop.ps1                          # personal
-powershell -ExecutionPolicy Bypass -File .\laptop.ps1 -BuildHost build.example # work
+powershell -ExecutionPolicy Bypass -File .\laptop.ps1 -WorkWsl                 # work WSL
+powershell -ExecutionPolicy Bypass -File .\laptop.ps1 -BuildHost build.example # work server
+# Add both -WorkWsl and -BuildHost when using both paths.
 ```
 
 `Bypass` applies to that one run. Anything winget cannot install per user is
@@ -99,10 +104,69 @@ Clipboard is bridged: `pbcopy`/`pbpaste` map to `clip.exe` and PowerShell,
 | Nix, mise, direnv, Docker, Claude Code      | Ghostty, GNOME extensions, web apps |
 | tio (with `usbipd`)                         | Solaar, gaming, `just tune`         |
 
+## Work laptop: ARM64 WSL
+
+Use this path when IT permits WSL and local development. The Snapdragon CPU
+runs an ARM64 Ubuntu distribution; check the architecture before installing
+tools. Keep company code only where its policy allows. For builds that must
+stay on a server, use [the thin-client path](#work-laptop-thin-client) too.
+
+### 1. Windows and WSL
+
+Run `laptop.ps1 -WorkWsl` from [Windows setup](#1-run-the-laptop-script).
+It installs Windows Terminal, VS Code, the WSL extension, and work Copilot
+extensions where allowed. It does not write `.wslconfig` on a work machine.
+If winget or WSL is blocked, use Company Portal or ask IT to enable it.
+
+In PowerShell, check the available distribution name, then install Ubuntu
+with the approved method. Restart Windows if prompted and create your Linux
+user on first launch:
+
+```powershell
+wsl --list --online
+wsl --install -d Ubuntu
+wsl --list --verbose
+```
+
+In Ubuntu, `uname -m` should print `aarch64` and `ps -p 1 -o comm=` should
+print `systemd`. Use the Linux home directory for local repositories, such as
+`~/Code`, rather than `/mnt/c`.
+
+### 2. Dotfiles inside WSL
+
+```bash
+git clone https://github.com/royzah/dotfiles.git ~/Code/dotfiles
+cd ~/Code/dotfiles
+git remote set-url --push origin no-push
+./bootstrap-user.sh --work
+./install.sh
+exec zsh -l
+```
+
+This is the no-sudo work bootstrap: it installs CLI tools into `$HOME` through
+mise and selects Copilot, without Claude or desktop setup. Do not run
+`bootstrap.sh` or `setup-system.sh` in work WSL. Create the untracked
+`~/.gitconfig.local` with your work identity as shown below. Run `just doctor`
+and `just hw` after setup; `just hw` should show `profile: work` and
+`chassis: wsl`.
+
+### 3. Edit and build
+
+Run `code .` from the WSL project directory. VS Code runs on Windows; its
+WSL extension runs Linux tools in Ubuntu. In the WSL window, install the
+Copilot extensions there if VS Code asks, then sign in with your work account.
+Use `ai` in zsh or tmux for the same work Copilot CLI. Native dependencies in
+some third-party extensions may lack ARM64 builds; check the extension before
+installing it.
+
+If builds belong on a remote server, run `laptop.ps1 -WorkWsl -BuildHost build.example`
+and follow the SSH/server steps below. Keep server code on the server; the local
+WSL environment can still hold dotfiles and approved tools.
+
 ## Work laptop: thin client
 
-The laptop renders text; a remote Linux build server runs this repo. WSL may
-be blocked by Intune, and company code should stay on the build server anyway.
+The laptop renders text; a remote Linux build server runs this repo. Use this
+path when WSL is unavailable or company code must stay on the build server.
 
 ### Ground rules
 

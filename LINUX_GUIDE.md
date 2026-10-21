@@ -11,6 +11,10 @@ rerun any of them safely. Windows? See [WINDOWS_GUIDE.md](WINDOWS_GUIDE.md).
 
 Ubuntu 26.04 LTS (24.04 works; 22.04 needs [tree-sitter](#ubuntu-2204)).
 
+On Kali/Xfce, `setup-system.sh` runs shared desktop setup and skips GNOME
+settings, shortcuts, extensions, app folders and Compose configuration.
+`just gpu` still uses Ubuntu NVIDIA package names; do not use it on Kali.
+
 ### 1. SSH key
 
 Commits are signed with it, so restore it or create it first:
@@ -61,7 +65,11 @@ tmux          # prefix + I installs plugins
 just system   # rerun once Claude is trusted: enables claude-remote.service
 ```
 
-Optional: `atuin login`, Tailscale (`curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up --ssh`).
+Optional: `atuin login`. Tailscale: `sudo systemctl enable --now tailscaled`
+and `sudo tailscale up` (follow the sign-in URL). If it is not installed, use
+[Tailscale's Linux installer](https://tailscale.com/docs/install/linux) first.
+Enable Tailscale SSH separately with `tailscale set --ssh` only if you want
+Tailscale to handle SSH to this laptop.
 
 ### 6. Secrets and the leak guard
 
@@ -132,12 +140,30 @@ It reconnects when the board resets; `Ctrl-t ?` for the menu, `Ctrl-t q` quits.
 
 ## AI agents
 
-Claude Code is the personal default; work machines get Copilot through the
-same entry points (`ai`, tmux `prefix + a`, Neovim `Space a`).
+Claude Code is the personal default; work machines get Copilot. The `ai`
+command and tmux `prefix + a` use the selected agent. Neovim `Space a`
+opens Claude only on personal machines that use it.
+
+For Codex on a personal machine, run
+`mkdir -p ~/.config/dotfiles && touch ~/.config/dotfiles/codex`. Then
+`ai` and tmux `prefix + a` launch Codex, `aic` resumes the latest session in
+the current directory, and `ccinit` copies only `AGENTS.md`. The Claude
+Neovim plugin, VS Code extension, and web app are skipped. Work machines
+continue to use Copilot.
+
+To keep Claude Remote Control disabled on a personal machine:
+
+```bash
+mkdir -p ~/.config/dotfiles
+touch ~/.config/dotfiles/disable-claude-remote
+systemctl --user disable --now claude-remote.service
+```
+
+Setup and doctor respect this local marker.
 
 | Command  | Does                                        |
 | -------- | ------------------------------------------- |
-| `ai`     | Claude Code (Copilot on work)               |
+| `ai`     | Claude, Codex with local marker, or Copilot |
 | `aic`    | continue the last session                   |
 | `ccr`    | remote control from claude.ai/code          |
 | `ccinit` | copy agent instruction templates            |

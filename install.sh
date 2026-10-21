@@ -210,17 +210,25 @@ else
   if command -v code &> /dev/null; then
     # Only install what is missing; code --install-extension otherwise prints a
     # "already installed, use --force" line per extension and re-checks each.
-    installed="$(code --list-extensions 2> /dev/null | tr '[:upper:]' '[:lower:]')"
-    added=0
-    while IFS= read -r ext; do
-      ext="${ext%$'\r'}"
-      [[ -z "$ext" || "$ext" == \#* ]] && continue
-      if grep -qxF "${ext,,}" <<< "$installed"; then continue; fi
-      if code --install-extension "$ext" > /dev/null 2>&1; then
-        added=$((added + 1))
-      fi
-    done < "$DOTFILES/vscode/extensions.txt"
-    echo "  extensions: $added newly installed, rest already present"
+    echo "  checking VS Code extensions (30s timeout)..."
+    if installed="$(timeout 30s code --list-extensions 2> /dev/null | tr '[:upper:]' '[:lower:]')"; then
+      added=0
+      while IFS= read -r ext; do
+        ext="${ext%$'\r'}"
+        [[ -z "$ext" || "$ext" == \#* ]] && continue
+        if [[ $ext == anthropic.claude-code ]] && { is_work || uses_codex; }; then continue; fi
+        if grep -qxF "${ext,,}" <<< "$installed"; then continue; fi
+        echo "  installing: $ext (60s timeout)"
+        if timeout 60s code --install-extension "$ext" > /dev/null 2>&1; then
+          added=$((added + 1))
+        else
+          echo "  skipped: $ext (failed or timed out)"
+        fi
+      done < "$DOTFILES/vscode/extensions.txt"
+      echo "  extensions: $added newly installed, rest already present"
+    else
+      echo "  skipped: VS Code extension query failed or timed out"
+    fi
   else
     echo "  skipped: code not found (install VS Code first)"
   fi

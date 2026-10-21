@@ -16,6 +16,7 @@ vim.opt.rtp:prepend(lazypath)
 
 -- Work machines (marker from bootstrap-user.sh --work) use the company Copilot, not Claude
 vim.g.dotfiles_work = vim.uv.fs_stat(vim.fn.expand("~/.config/dotfiles/work")) ~= nil
+vim.g.dotfiles_codex = vim.uv.fs_stat(vim.fn.expand("~/.config/dotfiles/codex")) ~= nil
 
 require("lazy").setup({
   spec = {

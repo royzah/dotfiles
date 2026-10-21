@@ -2,7 +2,7 @@
 -- extension, so diffs and selection context flow between nvim and claude
 return {
   "coder/claudecode.nvim",
-  cond = not vim.g.dotfiles_work,
+  cond = not vim.g.dotfiles_work and not vim.g.dotfiles_codex,
   dependencies = { "folke/snacks.nvim" },
   config = true,
   keys = {

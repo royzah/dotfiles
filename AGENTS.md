@@ -37,6 +37,10 @@
   duplicate its checks.
 - **Environment:** Ubuntu, GNOME on Wayland, hybrid Intel+AMD+NVIDIA laptop,
   Ghostty + zsh + Starship + tmux + Neovim, Catppuccin Mocha everywhere.
+- **Secondary laptop:** Kali Rolling with Xfce on X11 and Intel graphics;
+  GNOME setup is gated by the active desktop. Tailscale is packaged by Kali.
+- **Work laptop:** Windows on ARM64 with WSL access; `bootstrap-user.sh --work`
+  is the no-sudo Linux path, and `windows/laptop.ps1 -WorkWsl` sets up Windows.
 
 ## Conventions (this repo)
 
@@ -122,7 +126,18 @@
 - 2026-10-13: aliases cut to what atuin history shows in use (~20 of 251), OMZ
   git plugin dropped -- 13.5k commands since 2024 used almost none of them;
   plumbing (eza `ls`, ssh wrapper, WSL glue, `tdl`, `ccinit`) stays regardless.
+- 2026-10-21: personal Kali laptop selects Codex with a local marker -- shared
+  dotfiles keep Claude as the personal default and Copilot for work machines.
+- 2026-10-21: work WSL uses the existing no-sudo Copilot profile on ARM64 --
+  Windows setup can also add a remote build host when company builds stay there.
 
 ## Learned Conventions
 
 > Append when patterns are established.
+
+- Personal machines can opt out of Claude Remote Control with the untracked
+  `~/.config/dotfiles/disable-claude-remote` marker; setup and doctor honor it.
+- `is_gnome` in `bin/hw-profile.sh` checks the active desktop; installed GNOME
+  schemas do not prove that GNOME is running. Shared desktop setup runs on Xfce.
+- Personal Codex machines use `~/.config/dotfiles/codex`; the `ai` launcher,
+  tmux popup, `ccinit`, and editor setup respect it while work machines keep Copilot.

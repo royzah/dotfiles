@@ -23,6 +23,7 @@ is_desktop() { ! is_laptop && ! is_wsl; }
 
 # A work machine (marker written by bootstrap-user.sh --work): company AI, no personal Claude
 is_work() { [[ -f "$HOME/.config/dotfiles/work" ]]; }
+uses_codex() { ! is_work && [[ -f "$HOME/.config/dotfiles/codex" ]]; }
 
 # --------------------------------------------------------------------------
 # GPU. A machine can have several (laptops usually pair an iGPU with a dGPU),
@@ -98,6 +99,10 @@ has_epp() { [[ -e /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_prefer
 
 is_wayland() { [[ ${XDG_SESSION_TYPE:-} == wayland ]]; }
 is_x11() { [[ ${XDG_SESSION_TYPE:-} == x11 ]]; }
+is_gnome() {
+  local desktop=${XDG_CURRENT_DESKTOP:-}
+  [[ :${desktop,,}: == *:gnome:* ]]
+}
 has_gui() { is_wayland || is_x11; }
 # A desktop install even when reached over SSH, where XDG_SESSION_TYPE is unset
 has_desktop() { ! is_wsl && { has_gui || [[ $(systemctl get-default 2> /dev/null) == graphical.target ]]; }; }

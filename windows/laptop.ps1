@@ -1,13 +1,15 @@
 # laptop.ps1 - Windows side of these dotfiles. Per-user, no admin, idempotent.
 #   Personal (WSL):        .\laptop.ps1
 #   Work (thin client):    .\laptop.ps1 -BuildHost build-server.example
+#   Work (WSL on ARM64):   .\laptop.ps1 -WorkWsl
 param(
   [string]$BuildHost = '',
-  [string]$BuildUser = $env:USERNAME
+  [string]$BuildUser = $env:USERNAME,
+  [switch]$WorkWsl
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$Work = [bool]$BuildHost
+$Work = [bool]$BuildHost -or $WorkWsl
 
 function Set-Reg([string]$Path, [string]$Name, $Value, [string]$Type = 'DWord') {
   if (-not (Test-Path $Path)) { New-Item -Path $Path -Force | Out-Null }
@@ -54,7 +56,7 @@ if (Test-Path (Join-Path $fonts 'HackNerdFont-Regular.ttf')) {
   Write-Host '  installed (per user)'
 }
 
-if ($Work) {
+if ($BuildHost) {
   Write-Host '[ssh]'
   $sshDir = Join-Path $env:USERPROFILE '.ssh'
   New-Item -ItemType Directory -Force $sshDir | Out-Null
@@ -86,7 +88,7 @@ Write-Host '[terminal]'
 # A fragment adds the theme (and the Build server profile) without touching settings.json.
 # The PATH export finds a static zsh in ~/.local/bin: sshd runs a non-login shell.
 $profiles = ''
-if ($Work) {
+if ($BuildHost) {
   $profiles = @'
   ,"profiles": [
     {
@@ -140,12 +142,16 @@ hostAddressLoopback=true
 Write-Host '[vscode]'
 if (Get-Command code -ErrorAction SilentlyContinue) {
   $exts = @('Catppuccin.catppuccin-vsc')
-  if ($Work) { $exts += 'ms-vscode-remote.remote-ssh', 'GitHub.copilot', 'GitHub.copilot-chat' }
+  if ($Work) {
+    if ($BuildHost) { $exts += 'ms-vscode-remote.remote-ssh' }
+    if ($WorkWsl) { $exts += 'ms-vscode-remote.remote-wsl' }
+    $exts += 'GitHub.copilot', 'GitHub.copilot-chat'
+  }
   else { $exts += 'ms-vscode-remote.remote-wsl', 'anthropic.claude-code' }
   foreach ($ext in $exts) { code --install-extension $ext | Out-Null }
   Write-Host "  $($exts -join ', ')"
 } else { Write-Host '  skipped: open a new PowerShell after VS Code installs, then rerun' }
 
 Write-Host ''
-if ($Work) { Write-Host 'Next: WINDOWS_GUIDE.md, copy the key to the build server.' }
-else { Write-Host 'Next: WINDOWS_GUIDE.md, install WSL (admin PowerShell).' }
+if ($BuildHost) { Write-Host 'Next: WINDOWS_GUIDE.md, copy the key to the build server.' }
+if ($WorkWsl -or -not $Work) { Write-Host 'Next: WINDOWS_GUIDE.md, install WSL (admin PowerShell).' }

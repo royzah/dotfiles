@@ -1,4 +1,4 @@
-# --- Claude Code (Copilot on a work machine, via ai.sh) ---
+# --- Terminal AI (selected by ai.sh) ---
 alias ai='ai.sh'
 alias aic='ai.sh --continue'
 alias ccr='claude remote-control --name "dev-session"'
@@ -15,7 +15,7 @@ ccinit() {
   local -a files=(AGENTS.md)
   if [[ -f ~/.config/dotfiles/work ]]; then
     files+=(.github/copilot-instructions.md)
-  else
+  elif [[ ! -f ~/.config/dotfiles/codex ]]; then
     files+=(CLAUDE.md)
   fi
   (( $+commands[gemini] )) && files+=(GEMINI.md)

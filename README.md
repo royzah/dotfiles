@@ -14,6 +14,7 @@ Neovim (LazyVim) | Claude Code | Catppuccin Mocha everywhere
 | Ubuntu desktop or laptop           | [LINUX_GUIDE.md](LINUX_GUIDE.md)                                          |
 | Linux server, no sudo              | [LINUX_GUIDE.md: No sudo](LINUX_GUIDE.md#no-sudo-shared-servers)          |
 | Windows, personal                  | [WINDOWS_GUIDE.md: WSL](WINDOWS_GUIDE.md#personal-windows-wsl)            |
+| Windows work laptop with WSL       | [WINDOWS_GUIDE.md: ARM64 WSL](WINDOWS_GUIDE.md#work-laptop-arm64-wsl)     |
 | Windows work laptop + build server | [WINDOWS_GUIDE.md: Thin client](WINDOWS_GUIDE.md#work-laptop-thin-client) |
 
 The short version on Ubuntu:
@@ -56,5 +57,5 @@ tests/ .githooks/                  bats + smoke tests, pre-commit leak guard
 ## Guides
 
 - [LINUX_GUIDE.md](LINUX_GUIDE.md): install, daily use, shortcuts, hardware
-- [WINDOWS_GUIDE.md](WINDOWS_GUIDE.md): WSL, or a thin client to a build server
+- [WINDOWS_GUIDE.md](WINDOWS_GUIDE.md): personal/work WSL, or a build-server thin client
 - [NVIM_GUIDE.md](NVIM_GUIDE.md) and [TMUX_GUIDE.md](TMUX_GUIDE.md): editor and multiplexer

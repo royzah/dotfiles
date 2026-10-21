@@ -103,7 +103,9 @@ if ! has_desktop; then
 else
   units=(tmux-main.service)
   if [[ -f ~/.secrets.env ]] && grep -q RESTIC_REPOSITORY ~/.secrets.env; then units+=(backup.timer); fi
-  is_work || units+=(claude-remote.service)
+  if ! is_work && [[ ! -f "$HOME/.config/dotfiles/disable-claude-remote" ]]; then
+    units+=(claude-remote.service)
+  fi
   for u in "${units[@]}"; do
     if [[ ! -f ~/.config/systemd/user/$u ]]; then
       fail "$u not installed" "just install"
