@@ -20,10 +20,11 @@ Windows 11 25H2, WSL 3.0.
 
 ### 1. Run the laptop script
 
-Per user, no admin, idempotent: apps via winget, Hack Nerd Font, Catppuccin
-for Windows Terminal, VS Code extensions, End Task on the taskbar, and
-`.wslconfig` on personal machines. Work machines leave WSL networking settings
-to IT.
+Per user, no admin, idempotent: Terminal, VS Code, PowerToys, PowerShell, and
+Git via winget (plus LocalSend on personal machines); Hack Nerd Font from its
+upstream release; Catppuccin for Windows Terminal, VS Code extensions, End Task
+on the taskbar, and `.wslconfig` on personal machines. Work machines leave WSL
+networking settings to IT.
 
 ```powershell
 iwr https://raw.githubusercontent.com/royzah/dotfiles/main/windows/laptop.ps1 -OutFile laptop.ps1
@@ -36,6 +37,9 @@ powershell -ExecutionPolicy Bypass -File .\laptop.ps1 -BuildHost build.example #
 
 `Bypass` applies to that one run. Anything winget cannot install per user is
 listed at the end: get it from Company Portal (work) or an admin winget (personal).
+The font stays outside winget because Hack Nerd Font has no verified package in
+the default winget catalog. The script finds VS Code immediately after winget
+installs it and skips extensions already present.
 
 ### 2. Settings (personal; on work, whatever IT allows)
 

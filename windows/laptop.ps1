@@ -17,15 +17,19 @@ function Set-Reg([string]$Path, [string]$Name, $Value, [string]$Type = 'DWord') 
 }
 
 Write-Host '[apps]'
-$pkgs = 'Microsoft.WindowsTerminal', 'Microsoft.VisualStudioCode', 'Microsoft.PowerToys', 'Microsoft.PowerShell'
+$pkgs = 'Microsoft.WindowsTerminal', 'Microsoft.VisualStudioCode', 'Microsoft.PowerToys', 'Microsoft.PowerShell', 'Git.Git'
 if (-not $Work) { $pkgs += 'LocalSend.LocalSend' }
 $portal = @()
 if (Get-Command winget -ErrorAction SilentlyContinue) {
   foreach ($id in $pkgs) {
-    winget list --id $id -e --accept-source-agreements | Out-Null
+    & winget list --id $id --exact --accept-source-agreements *> $null
     if ($LASTEXITCODE -eq 0) { Write-Host "  have: $id"; continue }
-    winget install --id $id -e --scope user --silent --accept-source-agreements --accept-package-agreements
-    if ($LASTEXITCODE -ne 0) { $portal += $id }
+    Write-Host "  installing: $id"
+    & winget install --id $id --exact --source winget --scope user --silent --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) {
+      Write-Warning "  winget failed: $id (exit $LASTEXITCODE)"
+      $portal += $id
+    }
   }
 } else { $portal = $pkgs }
 if ($portal) { Write-Warning "Install from Company Portal / Software Center / winget as admin: $($portal -join ', ')" }
@@ -140,7 +144,16 @@ hostAddressLoopback=true
 }
 
 Write-Host '[vscode]'
-if (Get-Command code -ErrorAction SilentlyContinue) {
+$code = Get-Command code -ErrorAction SilentlyContinue
+if (-not $code) {
+  foreach ($candidate in @(
+    (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\bin\code.cmd'),
+    (Join-Path $env:ProgramFiles 'Microsoft VS Code\bin\code.cmd')
+  )) {
+    if (Test-Path $candidate) { $code = $candidate; break }
+  }
+}
+if ($code) {
   $exts = @('Catppuccin.catppuccin-vsc')
   if ($Work) {
     if ($BuildHost) { $exts += 'ms-vscode-remote.remote-ssh' }
@@ -148,8 +161,16 @@ if (Get-Command code -ErrorAction SilentlyContinue) {
     $exts += 'GitHub.copilot', 'GitHub.copilot-chat'
   }
   else { $exts += 'ms-vscode-remote.remote-wsl', 'anthropic.claude-code' }
-  foreach ($ext in $exts) { code --install-extension $ext | Out-Null }
-  Write-Host "  $($exts -join ', ')"
+  $installed = @(& $code --list-extensions 2>$null)
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning '  could not list extensions; rerun after VS Code starts'
+  } else {
+    foreach ($ext in $exts) {
+      if ($installed -contains $ext) { Write-Host "  have: $ext"; continue }
+      & $code --install-extension $ext
+      if ($LASTEXITCODE -ne 0) { Write-Warning "  extension failed: $ext" }
+    }
+  }
 } else { Write-Host '  skipped: open a new PowerShell after VS Code installs, then rerun' }
 
 Write-Host ''

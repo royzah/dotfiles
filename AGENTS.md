@@ -141,3 +141,5 @@
   schemas do not prove that GNOME is running. Shared desktop setup runs on Xfce.
 - Personal Codex machines use `~/.config/dotfiles/codex`; the `ai` launcher,
   tmux popup, `ccinit`, and editor setup respect it while work machines keep Copilot.
+- Windows desktop apps use exact winget IDs with user scope; the script lists
+  unavailable packages for Company Portal instead of attempting elevation.
