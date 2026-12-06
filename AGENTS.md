@@ -98,6 +98,10 @@
   append to `~/.gitconfig` and Claude Code rewrites `~/.claude/settings.json`.
   Never symlink a file a tool writes to; use a local file that includes or
   merges the tracked one, and check `git diff` for runtime state before committing.
+- **Claude Code installer/updater** appends
+  `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` (the repo `zshrc`);
+  `path=()` already has it, so drop the line. Updates can also invalidate old
+  `~/.claude/settings.json` values (e.g. `"tui": "classic"`).
 
 ## Decision Log
 
