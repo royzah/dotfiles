@@ -24,6 +24,8 @@ path=(
   "$HOME/Android/Sdk/cmdline-tools/latest/bin"
   "/nix/var/nix/profiles/default/bin"
   $path
+  # mise activate only updates PATH at a prompt; shims cover non-interactive shells
+  "$HOME/.local/share/mise/shims"
 )
 
 # Rust
