@@ -79,9 +79,11 @@ brew_missing() {
   ((${#out[@]} == 0)) || "$BREW" install "${out[@]}"
 }
 brew_missing git-delta eza zoxide fzf fd bat ripgrep lazygit direnv btop gh starship atuin restic bitwarden-cli tio
-brew_missing lazydocker k9s kubectx yq awscli kustomize \
-  lnav nmap luacheck yt-dlp speedtest-cli cmatrix pipes-sh ||
-  echo "  some optional tools failed - install manually or rerun"
+# One at a time: a single failing formula must not block the rest
+for f in lazydocker k9s kubectx yq awscli kustomize \
+  lnav nmap luacheck yt-dlp speedtest-cli cmatrix pipes-sh; do
+  brew_missing "$f" || echo "  optional: $f failed - install manually or rerun"
+done
 
 echo "[runtimes]"
 # Runtimes, neovim and the pinned lint tools (just, shellcheck, shfmt, stylua, markdownlint)
