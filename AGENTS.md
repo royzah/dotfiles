@@ -101,7 +101,9 @@
 - **Claude Code installer/updater** appends
   `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` (the repo `zshrc`);
   `path=()` already has it, so drop the line. Updates can also invalidate old
-  `~/.claude/settings.json` values (e.g. `"tui": "classic"`).
+  settings values (`"tui": "classic"`); keep `"tui": "default"` pinned in
+  `claude/settings.json`, as an unset key lets Claude trial fullscreen, which
+  has no terminal scrollback.
 
 ## Decision Log
 
