@@ -65,16 +65,11 @@ CONF
     sudo systemctl enable "$svc.service" > /dev/null 2>&1 || true
   done
 
-  # On a hybrid machine the iGPU drives the desktop, so forcing the NVIDIA GBM
-  # backend session-wide would break it. Offload per game instead.
+  # On a hybrid machine the iGPU drives the desktop. Offload vars set
+  # session-wide would render every app on the dGPU and keep it awake.
   if is_hybrid_graphics; then
-    cat > "$ENVD/50-gpu-nvidia.conf" << 'CONF'
-# Hybrid graphics: the integrated GPU drives the desktop. Run a single
-# program on the NVIDIA card with: prime-run <command>
-__NV_PRIME_RENDER_OFFLOAD=1
-__VK_LAYER_NV_optimus=NVIDIA_only
-CONF
-    echo "  hybrid: use prime-run <command> for offload"
+    rm -f "$ENVD/50-gpu-nvidia.conf"
+    echo "  hybrid: offload per program, see LINUX_GUIDE.md (Hardware)"
   else
     cat > "$ENVD/50-gpu-nvidia.conf" << 'CONF'
 LIBVA_DRIVER_NAME=nvidia
@@ -82,8 +77,8 @@ NVD_BACKEND=direct
 GBM_BACKEND=nvidia-drm
 __GLX_VENDOR_LIBRARY_NAME=nvidia
 CONF
+    echo "  wrote $ENVD/50-gpu-nvidia.conf"
   fi
-  echo "  wrote $ENVD/50-gpu-nvidia.conf"
 }
 
 # --------------------------------------------------------------------------
@@ -140,5 +135,5 @@ echo "Done. After a reboot, verify with:"
 echo "  vulkaninfo --summary | head"
 echo "  vainfo                      # hardware video decode"
 has_nvidia && echo "  nvidia-smi"
-is_hybrid_graphics && echo "  prime-run vulkaninfo --summary   # dGPU offload"
+is_hybrid_graphics && echo "  __NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only vulkaninfo --summary   # dGPU offload"
 exit 0

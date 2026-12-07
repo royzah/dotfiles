@@ -292,7 +292,9 @@ dotf <target>              # any just target from anywhere
 | AMD    | Mesa, RADV, `radeonsi` VA-API/VDPAU, 32-bit halves          |
 | Intel  | Mesa, Vulkan, `iHD` media driver, 32-bit halves             |
 
-- Hybrid laptops get PRIME offload: `prime-run <cmd>` runs one program on the dGPU.
+- Hybrid laptops keep the desktop on the iGPU so the dGPU can sleep. Offload one
+  program by prefixing `__NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only`
+  (Steam launch options too), or right-click an app: "Launch using Discrete Graphics Card".
 - Other NVIDIA branch: `NVIDIA_BRANCH=595 ./bin/gpu-setup.sh`.
 - `just tune` sets `amd_pstate=active` and EPP `balance_performance` (desktop)
   or `balance_power` (laptop); override with `EPP=performance just tune`.

@@ -77,6 +77,6 @@ echo "  gm <command>            run with GameMode"
 echo "  gmhud <command>         GameMode + MangoHud overlay"
 echo "  Steam launch options:   gamemoderun mangohud %command%"
 if is_hybrid_graphics && has_nvidia; then
-  echo "  Hybrid laptop:          prime-run gamemoderun mangohud %command%"
+  echo "  Hybrid laptop:          __NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only gamemoderun mangohud %command%"
 fi
 echo "  ProtonUp-Qt manages Proton-GE builds for Steam and Heroic"
