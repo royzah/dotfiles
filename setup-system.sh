@@ -112,6 +112,12 @@ if is_gnome; then
   if is_laptop; then
     gsettings set org.gnome.settings-daemon.plugins.power ambient-enabled false
     gsettings set org.gnome.desktop.interface show-battery-percentage true
+    # On AC never suspend, lid closed included: suspend can hang the onboard r8169
+    gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
+    gsettings set org.gnome.settings-daemon.plugins.power lid-close-ac-action 'nothing'
+    # Same at the login screen, where logind handles the lid
+    sudo mkdir -p /etc/systemd/logind.conf.d
+    printf '[Login]\nHandleLidSwitchExternalPower=ignore\n' | sudo tee /etc/systemd/logind.conf.d/lid-ac.conf > /dev/null
   fi
   gsettings set org.gnome.desktop.interface monospace-font-name 'Hack Nerd Font 10'
 
